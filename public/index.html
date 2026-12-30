@@ -56,8 +56,22 @@
                 <input id="phone" name="phone" type="tel" maxlength="11" placeholder="用于确认领取资格" autocomplete="tel" />
               </label>
               <label>
-                收货地址
-                <textarea id="address" name="address" maxlength="120" rows="3" placeholder="请填写省市区、街道和门牌号"></textarea>
+                所在地区
+                <div class="region-row">
+                  <select id="province" name="province">
+                    <option value="">请选择省</option>
+                  </select>
+                  <select id="city" name="city" disabled>
+                    <option value="">请选择市</option>
+                  </select>
+                  <select id="district" name="district" disabled>
+                    <option value="">请选择区</option>
+                  </select>
+                </div>
+              </label>
+              <label>
+                详细地址
+                <textarea id="address" name="address" maxlength="120" rows="3" placeholder="请填写街道、小区、楼栋和门牌号"></textarea>
               </label>
               <p id="form-error" class="form-error hidden"></p>
               <button class="primary-btn" type="submit">确认提交</button>

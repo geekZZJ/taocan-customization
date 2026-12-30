@@ -2,7 +2,12 @@ const state = {
   packages: [],
   currentPackage: null,
   currentImageIndex: 0,
+  regions: {},
 };
+
+const provinceEl = document.getElementById("province");
+const cityEl = document.getElementById("city");
+const districtEl = document.getElementById("district");
 
 const views = {
   list: document.getElementById("view-list"),
@@ -66,6 +71,15 @@ function collageHtml(pkg) {
   }
   if (pkg.images.length === 1) {
     return `<div class="collage single"><img src="${pkg.images[0].src}" alt="${pkg.images[0].alt}" /></div>`;
+  }
+  if (pkg.images.length >= 3) {
+    return `
+      <div class="collage triple">
+        <img src="${pkg.images[0].src}" alt="${pkg.images[0].alt}" />
+        <img src="${pkg.images[1].src}" alt="${pkg.images[1].alt}" />
+        <img src="${pkg.images[2].src}" alt="${pkg.images[2].alt}" />
+      </div>
+    `;
   }
   return `
     <div class="collage">
@@ -183,14 +197,44 @@ function renderSuccess(record, duplicated) {
   showView("success");
 }
 
+function fillSelect(selectEl, options, placeholder) {
+  selectEl.innerHTML = [`<option value="">${placeholder}</option>`]
+    .concat(options.map((item) => `<option value="${item}">${item}</option>`))
+    .join("");
+}
+
+function resetCityAndDistrict() {
+  fillSelect(cityEl, [], "请选择市");
+  fillSelect(districtEl, [], "请选择区");
+  cityEl.disabled = true;
+  districtEl.disabled = true;
+}
+
+function formatRegion(province, city, district) {
+  if (city === "市辖区" || city === "县" || city === "省直辖县级行政区划" || city === "自治区直辖县级行政区划") {
+    return `${province}${district}`;
+  }
+  return `${province}${city}${district}`;
+}
+
+function getFullAddress() {
+  const province = provinceEl.value;
+  const city = cityEl.value;
+  const district = districtEl.value;
+  const detail = document.getElementById("address").value.trim();
+  if (!province || !city || !district || !detail) return "";
+  return `${formatRegion(province, city, district)}${detail}`;
+}
+
 function validateForm() {
   const name = document.getElementById("name").value.trim();
   const phone = document.getElementById("phone").value.replace(/\s+/g, "");
-  const address = document.getElementById("address").value.trim();
+  const detail = document.getElementById("address").value.trim();
 
   if (name.length < 2) return "请填写真实姓名";
   if (!/^1[3-9]\d{9}$/.test(phone)) return "请填写正确的手机号";
-  if (address.length < 5) return "请填写完整收货地址";
+  if (!provinceEl.value || !cityEl.value || !districtEl.value) return "请选择省市区";
+  if (detail.length < 4) return "请填写详细收货地址";
   return "";
 }
 
@@ -207,7 +251,7 @@ async function submitForm(event) {
     packageId: state.currentPackage.id,
     name: document.getElementById("name").value.trim(),
     phone: document.getElementById("phone").value.replace(/\s+/g, ""),
-    address: document.getElementById("address").value.trim(),
+    address: getFullAddress(),
   };
 
   const submitBtn = formEl.querySelector("button[type='submit']");
@@ -275,11 +319,37 @@ document.body.addEventListener("click", (event) => {
 
 formEl.addEventListener("submit", submitForm);
 
+provinceEl.addEventListener("change", () => {
+  const province = provinceEl.value;
+  resetCityAndDistrict();
+  if (!province) return;
+  fillSelect(cityEl, Object.keys(state.regions[province] || {}), "请选择市");
+  cityEl.disabled = false;
+});
+
+cityEl.addEventListener("change", () => {
+  const province = provinceEl.value;
+  const city = cityEl.value;
+  fillSelect(districtEl, [], "请选择区");
+  districtEl.disabled = true;
+  if (!province || !city) return;
+  fillSelect(districtEl, state.regions[province][city] || [], "请选择区");
+  districtEl.disabled = false;
+});
+
+async function loadRegions() {
+  const response = await fetch("/data/regions.json");
+  state.regions = await response.json();
+  fillSelect(provinceEl, Object.keys(state.regions), "请选择省");
+  resetCityAndDistrict();
+}
+
 async function init() {
   const response = await fetch("/api/packages");
   const data = await response.json();
   state.packages = data.packages || [];
   renderList();
+  await loadRegions();
   await restorePreviousClaim();
 }
 

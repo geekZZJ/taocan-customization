@@ -180,6 +180,18 @@ main {
   grid-template-columns: 1fr;
 }
 
+.collage.triple {
+  grid-template-columns: 1.25fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  height: 220px;
+}
+
+.collage.triple img:first-child {
+  grid-row: 1 / span 2;
+  object-fit: contain;
+  background: #fff;
+}
+
 .collage img,
 .gallery-main,
 .picked-thumb img {
@@ -396,8 +408,16 @@ button,
   font-size: 13px;
 }
 
+.region-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .form-card input,
-.form-card textarea {
+.form-card textarea,
+.form-card select {
   width: 100%;
   margin-top: 8px;
   padding: 13px 14px;
@@ -410,8 +430,20 @@ button,
   outline: none;
 }
 
+.form-card select {
+  margin-top: 0;
+  padding: 12px 8px;
+  font-size: 14px;
+}
+
+.form-card select:disabled {
+  background: #f6f0e8;
+  color: #9a8b7d;
+}
+
 .form-card input:focus,
-.form-card textarea:focus {
+.form-card textarea:focus,
+.form-card select:focus {
   border-color: #c9a36d;
   box-shadow: 0 0 0 4px rgba(196, 163, 106, 0.16);
 }

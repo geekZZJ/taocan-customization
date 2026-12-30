@@ -81,7 +81,7 @@ function validatePayload(body) {
   if (!/^1[3-9]\d{9}$/.test(phone)) {
     return { error: "请填写正确的手机号" };
   }
-  if (address.length < 5 || address.length > 120) {
+  if (address.length < 8 || address.length > 200) {
     return { error: "请填写完整收货地址" };
   }
 

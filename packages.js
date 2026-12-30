@@ -40,6 +40,7 @@ const packages = [
       "金力保温杯 1个（净含量 500ml）",
     ],
     images: [
+      { src: "/images/package3/mushroom.jpg", alt: "贵合盛食用菌礼盒" },
       { src: "/images/package3/nuts.jpg", alt: "沃隆坚果福礼" },
       { src: "/images/package3/cup.jpg", alt: "金力保温杯" },
     ],
@@ -55,7 +56,7 @@ const packages = [
       "床单 1床",
       "枕套 2个",
     ],
-    images: [{ src: "/images/package4/placeholder.svg", alt: "套餐四图片稍后更新" }],
+    images: [],
     ready: false,
   },
 ];
