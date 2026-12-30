@@ -1,0 +1,89 @@
+body {
+  margin: 0;
+  background: #f5f2ed;
+  color: #2a241d;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif;
+}
+
+.admin {
+  width: min(1100px, calc(100% - 32px));
+  margin: 24px auto 48px;
+}
+
+.panel {
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e6dccf;
+  border-radius: 16px;
+}
+
+label {
+  display: block;
+}
+
+input {
+  width: min(320px, 100%);
+  margin-top: 8px;
+  padding: 10px 12px;
+  border: 1px solid #e6dccf;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+button {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: #9d2b1f;
+  color: #fff;
+  font-size: 14px;
+}
+
+.error {
+  color: #9d2b1f;
+}
+
+.url {
+  word-break: break-all;
+}
+
+.qrcode {
+  width: 180px;
+  min-height: 180px;
+}
+
+.summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.table-wrap {
+  overflow: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 10px 8px;
+  border-bottom: 1px solid #eee4d8;
+  text-align: left;
+  vertical-align: top;
+}
+
+.hidden {
+  display: none;
+}

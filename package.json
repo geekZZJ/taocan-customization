@@ -1,0 +1,20 @@
+{
+  "name": "taocan-link",
+  "version": "1.0.0",
+  "private": true,
+  "description": "手机端福利套餐领取页",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.12.0",
+    "qrcode": "^1.5.4"
+  }
+}
