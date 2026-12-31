@@ -188,7 +188,6 @@ function toExportRow(row) {
     name: row.name,
     phone: row.phone,
     address: row.address,
-    source: "手机扫码填写",
   };
 }
 
@@ -201,12 +200,11 @@ function addExportSheet(workbook, sheetName, rows) {
     { header: "姓名", key: "name", width: 12 },
     { header: "联系方式", key: "phone", width: 16 },
     { header: "收货地址", key: "address", width: 48 },
-    { header: "来源", key: "source", width: 16 },
   ];
   sheet.getRow(1).font = { bold: true };
   sheet.autoFilter = {
     from: { row: 1, column: 1 },
-    to: { row: 1, column: 7 },
+    to: { row: 1, column: 6 },
   };
   rows.forEach((row) => sheet.addRow(row));
   sheet.views = [{ state: "frozen", ySplit: 1 }];
