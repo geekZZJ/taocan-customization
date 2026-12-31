@@ -23,10 +23,6 @@ npm start
 
 服务启动时会自动创建数据库和 `submissions` 表。
 
-## 套餐四
-
-套餐四图片到位后，把图片放到 `public/images/package4/`，再更新 `packages.js` 里套餐四的 `images`，并将 `ready` 改为 `true`。
-
 ## 部署到服务器
 
 1. 把项目上传到服务器。

@@ -56,8 +56,8 @@ const packages = [
       "床单 1床",
       "枕套 2个",
     ],
-    images: [],
-    ready: false,
+    images: [{ src: "/images/package4/bedding.jpg", alt: "梦香悦床上用品四件套" }],
+    ready: true,
   },
 ];
 
