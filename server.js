@@ -4,6 +4,7 @@ const path = require("path");
 const express = require("express");
 const mysql = require("mysql2/promise");
 const QRCode = require("qrcode");
+const ExcelJS = require("exceljs");
 const { packages, getPackageById } = require("./packages");
 
 const app = express();
@@ -171,21 +172,68 @@ app.get("/api/admin/submissions", requireAdmin, async (_req, res) => {
   }
 });
 
+function formatExportTime(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return String(value || "");
+  const pad = (num) => String(num).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
+function toExportRow(row) {
+  const selected = getPackageById(row.package_id);
+  return {
+    id: row.id,
+    createdAt: formatExportTime(row.created_at),
+    packageCode: selected ? selected.code : row.package_name,
+    name: row.name,
+    phone: row.phone,
+    address: row.address,
+    source: "手机扫码填写",
+  };
+}
+
+function addExportSheet(workbook, sheetName, rows) {
+  const sheet = workbook.addWorksheet(sheetName);
+  sheet.columns = [
+    { header: "记录编号", key: "id", width: 12 },
+    { header: "填表时间", key: "createdAt", width: 22 },
+    { header: "套餐选择", key: "packageCode", width: 12 },
+    { header: "姓名", key: "name", width: 12 },
+    { header: "联系方式", key: "phone", width: 16 },
+    { header: "收货地址", key: "address", width: 48 },
+    { header: "来源", key: "source", width: 16 },
+  ];
+  sheet.getRow(1).font = { bold: true };
+  sheet.autoFilter = {
+    from: { row: 1, column: 1 },
+    to: { row: 1, column: 7 },
+  };
+  rows.forEach((row) => sheet.addRow(row));
+  sheet.views = [{ state: "frozen", ySplit: 1 }];
+}
+
 app.get("/api/admin/export", requireAdmin, async (_req, res) => {
   try {
     const [rows] = await pool.query(
       "SELECT id, name, phone, address, package_id, package_name, created_at FROM submissions ORDER BY id ASC"
     );
-    const header = "编号,姓名,手机号,地址,套餐编号,套餐名称,提交时间";
-    const lines = rows.map((row) =>
-      [row.id, row.name, row.phone, row.address, row.package_id, row.package_name, row.created_at]
-        .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-        .join(",")
+    const exportRows = rows.map(toExportRow);
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = "taocan-link";
+
+    packages.forEach((pkg) => {
+      const packageRows = exportRows.filter((row) => row.packageCode === pkg.code);
+      addExportSheet(workbook, `${pkg.code} ${packageRows.length}人`, packageRows);
+    });
+    addExportSheet(workbook, `总表 ${exportRows.length}人`, exportRows);
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     );
-    const csv = `\uFEFF${[header, ...lines].join("\n")}`;
-    res.setHeader("Content-Type", "text/csv; charset=utf-8");
-    res.setHeader("Content-Disposition", "attachment; filename=taocan-submissions.csv");
-    res.send(csv);
+    res.setHeader("Content-Disposition", "attachment; filename=taocan-submissions.xlsx");
+    res.send(Buffer.from(buffer));
   } catch (error) {
     console.error(error);
     res.status(500).json({ ok: false, message: "导出失败" });

@@ -156,7 +156,7 @@ async function exportCsv() {
   const blob = await response.blob();
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
-  link.download = "taocan-submissions.csv";
+  link.download = "慰问品领取记录.xlsx";
   link.click();
   URL.revokeObjectURL(link.href);
 }
