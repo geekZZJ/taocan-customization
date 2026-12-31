@@ -199,7 +199,12 @@ app.get("/api/admin/qrcode", requireAdmin, async (req, res) => {
       width: 360,
       margin: 1,
     });
-    res.json({ ok: true, url: publicUrl, qrcode });
+    res.json({
+      ok: true,
+      url: publicUrl,
+      qrcode,
+      title: "成都铁路公安局成都公安处2027年元旦成都铁路公安处退休老同志慰问品",
+    });
   } catch (error) {
     console.error(error);
     res.status(500).json({ ok: false, message: "二维码生成失败" });

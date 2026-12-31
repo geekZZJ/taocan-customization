@@ -56,8 +56,33 @@ button {
 }
 
 .qrcode {
-  width: 180px;
+  width: min(360px, 100%);
   min-height: 180px;
+  margin: 12px 0;
+}
+
+.qr-poster {
+  width: min(360px, 100%);
+  padding: 20px 16px 16px;
+  border: 1px solid #e6dccf;
+  border-radius: 16px;
+  background: #fffdf9;
+  text-align: center;
+}
+
+.qr-poster h3 {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.qr-poster img {
+  width: 220px;
+  height: 220px;
+}
+
+#download-qr-btn {
+  margin-top: 4px;
 }
 
 .summary {

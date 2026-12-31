@@ -4,6 +4,11 @@ const totalEl = document.getElementById("total");
 const bodyEl = document.getElementById("record-body");
 const urlEl = document.getElementById("public-url");
 const qrcodeEl = document.getElementById("qrcode");
+const downloadQrBtn = document.getElementById("download-qr-btn");
+let qrPoster = {
+  title: "成都铁路公安局成都公安处2027年元旦成都铁路公安处退休老同志慰问品",
+  qrcode: "",
+};
 
 function getPassword() {
   return passwordEl.value.trim();
@@ -67,7 +72,71 @@ async function loadQrcode(password) {
   const data = await response.json();
   if (!response.ok) return;
   urlEl.textContent = data.url;
-  qrcodeEl.innerHTML = data.qrcode ? `<img src="${data.qrcode}" alt="领取链接二维码" width="180" height="180" />` : "";
+  qrPoster = {
+    title: data.title || qrPoster.title,
+    qrcode: data.qrcode || "",
+  };
+  qrcodeEl.innerHTML = data.qrcode
+    ? `
+      <div class="qr-poster">
+        <h3>${qrPoster.title}</h3>
+        <img src="${data.qrcode}" alt="领取链接二维码" />
+      </div>
+    `
+    : "";
+}
+
+function wrapText(ctx, text, maxWidth) {
+  const lines = [];
+  let current = "";
+  for (const char of text) {
+    const next = current + char;
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = char;
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+async function downloadQrPoster() {
+  if (!qrPoster.qrcode) {
+    showError("请先登录并生成二维码");
+    return;
+  }
+
+  const image = new Image();
+  image.src = qrPoster.qrcode;
+  await image.decode();
+
+  const canvas = document.createElement("canvas");
+  const width = 720;
+  const padding = 48;
+  canvas.width = width;
+  const ctx = canvas.getContext("2d");
+  ctx.font = "bold 32px 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif";
+  const lines = wrapText(ctx, qrPoster.title, width - padding * 2);
+  const titleHeight = lines.length * 44;
+  const qrSize = 420;
+  canvas.height = padding + titleHeight + 28 + qrSize + padding;
+
+  ctx.fillStyle = "#fffdf9";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#2a241d";
+  ctx.textAlign = "center";
+  ctx.font = "bold 32px 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans SC', sans-serif";
+  lines.forEach((line, index) => {
+    ctx.fillText(line, width / 2, padding + 32 + index * 44);
+  });
+  ctx.drawImage(image, (width - qrSize) / 2, padding + titleHeight + 28, qrSize, qrSize);
+
+  const link = document.createElement("a");
+  link.href = canvas.toDataURL("image/png");
+  link.download = "慰问品领取二维码.png";
+  link.click();
 }
 
 async function exportCsv() {
@@ -94,6 +163,7 @@ async function exportCsv() {
 
 document.getElementById("login-btn").addEventListener("click", loadRecords);
 document.getElementById("export-btn").addEventListener("click", exportCsv);
+downloadQrBtn.addEventListener("click", downloadQrPoster);
 
 const saved = sessionStorage.getItem("taocan-admin");
 if (saved) {
